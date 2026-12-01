@@ -18,7 +18,7 @@
     sides: [
       { id: "fries", name: "צ׳יפס", price: 22, desc: "", img: "assets/sides-fries.jpg", popular: true, custom: false, contain: false },
       { id: "cigars", name: "סיגרים", price: 22, desc: "", img: "assets/sides-cigars.jpg", popular: false, custom: false, contain: true },
-      { id: "kubbeh", name: "קובה נבוסיה", price: 22, desc: "", img: "assets/sides-kubbeh.jpg", popular: false, custom: false, contain: true },
+      { id: "kubbeh", name: "קובה נבולסייה", price: 22, desc: "", img: "assets/sides-kubbeh.jpg", popular: false, custom: false, contain: true },
       { id: "pastels", name: "פסטלים", price: 22, desc: "", img: "assets/sides-pastels.jpg", popular: false, custom: false, contain: true },
       { id: "onion-rings", name: "טבעות בצל", price: 22, desc: "", img: null, popular: false, custom: false },
       { id: "potato-balls", name: "כדור פירה", price: 22, desc: "", img: null, popular: false, custom: false }
@@ -38,16 +38,42 @@
   const byId = Object.fromEntries(ALL_ITEMS.map((item) => [item.id, item]));
 
   const GALLERY = [
-    { src: "assets/hero.jpg", alt: "באגטים, צ׳יפס ורטבים על השולחן" },
+    { src: "assets/spread.jpg", alt: "באגטים, צ׳יפס ורטבים על השולחן" },
     { src: "assets/baguette-omelette.jpg", alt: "באגט חביתה עם עגבנייה, מלפפון וחמוצים" },
     { src: "assets/baguette-shakshuka.jpg", alt: "באגט שקשוקה" },
     { src: "assets/baguette-chicken.jpg", alt: "באגט מרינדה עוף" },
     { src: "assets/baguette-schnitzel.jpg", alt: "באגט שניצל" },
     { src: "assets/baguette-merguez.jpg", alt: "באגט מרגז" },
     { src: "assets/sides-fries.jpg", alt: "צ׳יפס" },
-    { src: "assets/event-1.jpg", alt: "הגשה לאירוע בחצר ירושלמית" },
-    { src: "assets/event-2.jpg", alt: "הגשה לאירוע בחלל סגור" }
+    { src: "assets/event-1.jpg", alt: "שולחן אירוח בחצר" }
   ];
+
+  const EVENT_QUOTES = {
+    morning: {
+      label: "בוקר על המסילה",
+      offer: "אירוע בוקר",
+      selected: "תפריט נבחר: בוקר על המסילה",
+      submit: "הצעת מחיר לאירוע בוקר"
+    },
+    lunch: {
+      label: "צהריים במשרד",
+      offer: "ארוחת צוות",
+      selected: "תפריט נבחר: צהריים במשרד",
+      submit: "הצעת מחיר לארוחת צוות"
+    },
+    table: {
+      label: "שולחן המסילה",
+      offer: "שולחן המסילה",
+      selected: "תפריט נבחר: שולחן המסילה",
+      submit: "הצעת מחיר לשולחן המסילה"
+    },
+    custom: {
+      label: "הרכבת תפריט",
+      offer: "",
+      selected: "נעזור לכם להרכיב תפריט",
+      submit: "שליחה בוואטסאפ"
+    }
+  };
 
   /** @type {{id:string, qty:number, veggies:string[], sauces:string[], salads:string, uid:string}[]} */
   let cart = [];
@@ -108,22 +134,6 @@
       <button type="button" data-gallery="${i}" aria-label="${g.alt}">
         <img src="${g.src}" alt="${g.alt}" loading="lazy">
       </button>
-    `).join("");
-  }
-
-  function renderEventItems() {
-    const box = $("#event-items");
-    const choices = [
-      ...MENU.baguettes.map((i) => i.name),
-      ...MENU.sides.map((i) => i.name),
-      "שתיה קלה",
-      "מגש מעורב לפי תיאום"
-    ];
-    box.innerHTML = choices.map((name, i) => `
-      <label class="check">
-        <input type="checkbox" name="event-item" value="${name}">
-        <span>${name}</span>
-      </label>
     `).join("");
   }
 
@@ -224,8 +234,8 @@
         </div>
       </fieldset>
       <div class="field">
-        <label for="sheet-salads">סלטים (רשות)</label>
-        <input id="sheet-salads" type="text" placeholder="כתבו כאן את הסלטים הרצויים">
+        <label for="sheet-salads">סלטים</label>
+        <input id="sheet-salads" type="text" placeholder="הוסיפו סלט אם בא לכם">
       </div>
     `;
     sheet.hidden = false;
@@ -276,9 +286,17 @@
     $("#closed-badge").hidden = open;
   }
 
-  /* WhatsApp */
+  /* WhatsApp + optional ?src= / utm_source tracking (plain text in the message) */
+  function leadSource() {
+    const params = new URLSearchParams(location.search);
+    const raw = params.get("src") || params.get("utm_source") || "";
+    return String(raw).trim().slice(0, 40).replace(/[^\w.\-:\u0590-\u05FF]/g, "");
+  }
+
   function waUrl(text) {
-    return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
+    const src = leadSource();
+    const body = src ? `${text}\n\nמקור: ${src}` : text;
+    return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(body)}`;
   }
 
   function formatPickupTime(value) {
@@ -350,18 +368,100 @@
     ].filter((x, i, arr) => !(x === "" && arr[i - 1] === "")).join("\n");
   }
 
-  function buildEventMessage(form) {
-    const items = $$("input[name='event-item']:checked").map((el) => el.value);
-    return [
-      "פנייה להזמנת אירוע — באגט המסילה",
-      `שם: ${form.name.value.trim()}`,
-      `טלפון: ${form.phone.value.trim()}`,
-      `תאריך האירוע: ${form.date.value.split("-").reverse().join(".")}`,
-      `מספר סועדים: ${form.guests.value}`,
-      `סוג האירוע: ${form.type.value}`,
-      items.length ? `מנות מבוקשות: ${items.join(", ")}` : "מנות: לפי תיאום",
-      form.notes.value.trim() ? `הערות: ${form.notes.value.trim()}` : ""
-    ].filter(Boolean).join("\n");
+  function formatEventDate(value) {
+    if (!value) return "";
+    const [y, m, d] = value.split("-");
+    return `${d}.${m}.${y}`;
+  }
+
+  function guestsPhrase(n) {
+    const count = Number(n);
+    if (count === 1) return "לאורח אחד";
+    return `ל־${count} אנשים`;
+  }
+
+  function buildEventMessage(menuId, dateValue, guestsValue) {
+    const meta = EVENT_QUOTES[menuId] || EVENT_QUOTES.custom;
+    const when = formatEventDate(dateValue);
+    const who = guestsPhrase(guestsValue);
+    if (menuId === "custom") {
+      return `היי, אשמח שתעזרו לי להרכיב תפריט ${who} ב־${when}.`;
+    }
+    return `היי, אשמח להצעה ל${meta.offer} ${who} ב־${when}.`;
+  }
+
+  function selectEventMenu(id, { scroll = true } = {}) {
+    const meta = EVENT_QUOTES[id];
+    if (!meta) return;
+    const input = $("#event-menu");
+    if (input) input.value = id;
+    $$(".event-card").forEach((card) => {
+      card.classList.toggle("is-selected", card.dataset.event === id);
+    });
+    const selected = $("#quote-selected");
+    if (selected) selected.textContent = meta.selected;
+    const submit = $("#event-submit");
+    if (submit) submit.textContent = meta.submit || "שליחה בוואטסאפ";
+    if (scroll) {
+      const form = $("#event-form");
+      if (form) form.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
+
+  function eventFieldsFilled() {
+    const form = $("#event-form");
+    if (!form) return false;
+    const guests = Number(form.guests.value);
+    return Boolean(form.date.value && guests >= 1);
+  }
+
+  function setupEventQuote() {
+    const form = $("#event-form");
+    if (!form) return;
+
+    document.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-quote]");
+      if (!btn) return;
+      const id = btn.dataset.quote;
+      selectEventMenu(id, { scroll: !eventFieldsFilled() });
+      if (eventFieldsFilled()) {
+        form.requestSubmit();
+        return;
+      }
+      const date = $("#event-date");
+      const guests = $("#event-guests");
+      (date && !date.value ? date : guests).focus();
+    });
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const err = $("#event-error");
+      const ok = $("#event-success");
+      err.classList.remove("show");
+      ok.classList.remove("show");
+      const menuId = $("#event-menu").value;
+      if (!menuId || !EVENT_QUOTES[menuId]) {
+        err.textContent = "בחרו תפריט, או לחצו על עזרו לי להרכיב תפריט.";
+        err.classList.add("show");
+        return;
+      }
+      if (!form.date.value || Number(form.guests.value) < 1) {
+        err.textContent = "נא למלא תאריך ומספר סועדים משוער.";
+        err.classList.add("show");
+        return;
+      }
+      const url = waUrl(buildEventMessage(menuId, form.date.value, form.guests.value));
+      ok.classList.add("show");
+      window.open(url, "_blank", "noopener");
+    });
+
+    const hashMap = { "event-morning": "morning", "event-lunch": "lunch", "event-table": "table" };
+    function applyEventHash() {
+      const key = location.hash.replace("#", "");
+      if (hashMap[key]) selectEventMenu(hashMap[key], { scroll: true });
+    }
+    applyEventHash();
+    window.addEventListener("hashchange", applyEventHash);
   }
 
   /* Nav / tabs / lightbox */
@@ -422,16 +522,18 @@
   }
 
   function init() {
-    renderCards(MENU.baguettes, $("#baguette-grid"));
-    renderCards(MENU.sides, $("#sides-grid"));
-    renderDrinks($("#drinks-list"));
-    renderGallery();
-    renderEventItems();
-    renderCart();
-    updateOpenBadge();
-    setupNav();
-    setupTabs();
-    setupLightbox();
+    if ($("#baguette-grid")) {
+      renderCards(MENU.baguettes, $("#baguette-grid"));
+      renderCards(MENU.sides, $("#sides-grid"));
+      renderDrinks($("#drinks-list"));
+      setupTabs();
+    }
+    if ($("#gallery-grid")) renderGallery();
+    if ($("#pickup-form")) renderCart();
+    if ($("#open-badge") || $("#closed-badge")) updateOpenBadge();
+    if ($(".nav-toggle") && $("#site-nav")) setupNav();
+    if ($("#lightbox")) setupLightbox();
+    setupEventQuote();
 
     document.addEventListener("click", (e) => {
       const add = e.target.closest("[data-add]");
@@ -440,75 +542,59 @@
       if (e.target.dataset.dec) changeQty(e.target.dataset.dec, -1);
     });
 
-    $("#sheet-cancel").addEventListener("click", closeSheet);
-    $("#sheet-backdrop").addEventListener("click", closeSheet);
-    $("#sheet-add").addEventListener("click", () => {
-      if (!pendingItem) return;
-      const veggies = $$("input[name='veg']:checked", sheet).map((el) => el.value);
-      const sauces = $$("input[name='sauce']:checked", sheet).map((el) => el.value);
-      const salads = ($("#sheet-salads")?.value || "").trim();
-      addToCart({ id: pendingItem.id, qty: 1, veggies, sauces, salads });
-      closeSheet();
-      document.getElementById("pickup").scrollIntoView({ behavior: "smooth", block: "start" });
-    });
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && sheet.classList.contains("open")) closeSheet();
-    });
+    if ($("#sheet-cancel")) {
+      $("#sheet-cancel").addEventListener("click", closeSheet);
+      $("#sheet-backdrop").addEventListener("click", closeSheet);
+      $("#sheet-add").addEventListener("click", () => {
+        if (!pendingItem) return;
+        const veggies = $$("input[name='veg']:checked", sheet).map((el) => el.value);
+        const sauces = $$("input[name='sauce']:checked", sheet).map((el) => el.value);
+        const salads = ($("#sheet-salads")?.value || "").trim();
+        addToCart({ id: pendingItem.id, qty: 1, veggies, sauces, salads });
+        closeSheet();
+        const pickup = document.getElementById("pickup");
+        if (pickup) pickup.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && sheet.classList.contains("open")) closeSheet();
+      });
+    }
 
-    $("#pickup-form").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const err = $("#pickup-error");
-      const ok = $("#pickup-success");
-      err.classList.remove("show");
-      ok.classList.remove("show");
-      if (!cart.length) {
-        err.textContent = "בחרו לפחות פריט אחד מהתפריט.";
-        err.classList.add("show");
-        return;
-      }
-      const form = e.currentTarget;
-      if (!form.name.value.trim()) {
-        err.textContent = "נא למלא שם.";
-        err.classList.add("show");
-        return;
-      }
-      if (!validPhone(form.phone.value)) {
-        err.textContent = "נא למלא מספר טלפון תקין.";
-        err.classList.add("show");
-        return;
-      }
-      const slotErr = validPickupSlot(form.time.value);
-      if (slotErr) {
-        err.textContent = slotErr;
-        err.classList.add("show");
-        return;
-      }
-      const url = waUrl(buildPickupMessage(form));
-      ok.classList.add("show");
-      window.open(url, "_blank", "noopener");
-    });
-
-    $("#event-form").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const err = $("#event-error");
-      const ok = $("#event-success");
-      err.classList.remove("show");
-      ok.classList.remove("show");
-      const form = e.currentTarget;
-      if (!form.name.value.trim() || !validPhone(form.phone.value) || !form.date.value || !form.guests.value || !form.type.value) {
-        err.textContent = "נא למלא שם, טלפון, תאריך, מספר סועדים וסוג האירוע.";
-        err.classList.add("show");
-        return;
-      }
-      if (Number(form.guests.value) < 1) {
-        err.textContent = "מספר הסועדים צריך להיות לפחות 1.";
-        err.classList.add("show");
-        return;
-      }
-      const url = waUrl(buildEventMessage(form));
-      ok.classList.add("show");
-      window.open(url, "_blank", "noopener");
-    });
+    const pickupForm = $("#pickup-form");
+    if (pickupForm) {
+      pickupForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const err = $("#pickup-error");
+        const ok = $("#pickup-success");
+        err.classList.remove("show");
+        ok.classList.remove("show");
+        if (!cart.length) {
+          err.textContent = "בחרו לפחות פריט אחד מהתפריט.";
+          err.classList.add("show");
+          return;
+        }
+        const form = e.currentTarget;
+        if (!form.name.value.trim()) {
+          err.textContent = "נא למלא שם.";
+          err.classList.add("show");
+          return;
+        }
+        if (!validPhone(form.phone.value)) {
+          err.textContent = "נא למלא מספר טלפון תקין.";
+          err.classList.add("show");
+          return;
+        }
+        const slotErr = validPickupSlot(form.time.value);
+        if (slotErr) {
+          err.textContent = slotErr;
+          err.classList.add("show");
+          return;
+        }
+        const url = waUrl(buildPickupMessage(form));
+        ok.classList.add("show");
+        window.open(url, "_blank", "noopener");
+      });
+    }
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);

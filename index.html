@@ -61,7 +61,7 @@
     <section class="section" id="menu">
       <div class="section-inner">
         <h2>התפריט</h2>
-        <p class="lede">באגטים עם ירקות, סלטים ורטבים לבחירה, לצד תוספות ושתיה קלה. המחירים מעודכנים לפי התפריט בוולט, נכון ל־1.12.2026.</p>
+        <p class="lede">באגטים עם ירקות, סלטים ורטבים לבחירה, לצד תוספות ושתיה קלה.</p>
 
         <div class="menu-tabs" role="tablist" aria-label="קטגוריות בתפריט">
           <button type="button" role="tab" id="tab-baguettes" aria-selected="true" aria-controls="panel-baguettes">בגט</button>
@@ -78,7 +78,7 @@
         <div class="menu-panel" id="panel-drinks" role="tabpanel" aria-labelledby="tab-drinks" hidden>
           <div class="drink-list" id="drinks-list"></div>
         </div>
-        <p class="footnote">בכל באגט אפשר לבחור ירקות, סלטים ורטבים. ירקות: עגבניה, חמוצים, מלפפון ירוק, שיפקה. רטבים בתוך הבגט: חרדל, קטשופ, מיונז שום, ברבקיו. רשימת הסלטים תופיע בהערות להזמנה, כי פירוט הסלטים לא הוצג במלואו בתפריט המקוון.</p>
+        <p class="footnote">בכל באגט אפשר לבחור ירקות, סלטים ורטבים. ירקות: עגבניה, חמוצים, מלפפון ירוק, שיפקה. רטבים בתוך הבגט: חרדל, קטשופ, מיונז שום, ברבקיו.</p>
       </div>
     </section>
 
@@ -93,7 +93,7 @@
     <section class="section" id="pickup">
       <div class="section-inner">
         <h2>הזמנה לאיסוף</h2>
-        <p class="lede">מזמינים מכאן, ההזמנה נשלחת בוואטסאפ למספר שמופיע אצל באגט המסילה בוולט. מומלץ להזמין לפחות 45 דקות מראש. האיסוף מבית לחם 34, ירושלים, בימים ראשון עד חמישי, <span class="ltr">9:00–22:00</span>.</p>
+        <p class="lede">בוחרים באגט, מוסיפים מה שאוהבים ושולחים לנו בוואטסאפ. האיסוף מבית לחם 34, ירושלים.</p>
 
         <form class="form" id="pickup-form" novalidate>
           <div class="cart-box" id="pickup-cart">
@@ -118,11 +118,11 @@
             <span class="help">ראשון–חמישי, <span class="ltr">9:00–22:00</span>. סגור בשישי ובשבת.</span>
           </div>
           <div class="field">
-            <label for="pickup-notes">הערות, סלטים והעדפות</label>
+            <label for="pickup-notes">הערות והעדפות</label>
             <textarea id="pickup-notes" name="notes" rows="3" placeholder="למשל: בלי חמוצים, סלט קצוץ"></textarea>
           </div>
           <p class="error" id="pickup-error" role="alert"></p>
-          <p class="success" id="pickup-success">נפתח וואטסאפ עם פרטי ההזמנה. שלחו את ההודעה כדי להשלים.</p>
+          <p class="success" id="pickup-success">ההזמנה מוכנה בוואטסאפ. שלחו אותה אלינו ונאשר את האיסוף.</p>
           <button class="btn btn-gold" type="submit">שליחה בוואטסאפ</button>
         </form>
       </div>
@@ -130,62 +130,79 @@
 
     <section class="section alt" id="events">
       <div class="section-inner">
-        <h2>הזמנות לאירועים</h2>
-        <p class="lede">מגשי באגטים, תוספות ושתיה לאירועים. אפשר לבוא לקחת מהמקום, או לתאם הזמנה לאירוע. השאירו פרטים ונחזור אליכם לתיאום התפריט וההגשה.</p>
+        <figure class="event-open">
+          <img src="assets/event-open.jpg" alt="באגט שניצל מקרוב, עם המילוי בתוך הבגט" width="1008" height="567">
+        </figure>
 
-        <div class="event-photos">
-          <figure>
-            <img src="assets/event-1.jpg" alt="מגשי באגטים, שקשוקה, קובה וסלטים באירוע בחצר ירושלמית">
-            <figcaption>הגשה לאירוע בחצר</figcaption>
-          </figure>
-          <figure>
-            <img src="assets/event-2.jpg" alt="מגשי סליידרים, נקניקיות, עוף מטוגן וסלטים באירוע בחלל תעשייתי">
-            <figcaption>הגשה לאירוע בחלל סגור</figcaption>
-          </figure>
+        <h2>באגט המסילה | תפריט אירועים</h2>
+        <p class="event-kicker">מהבוקר במשרד ועד הערב בחצר</p>
+        <p class="lede">באגטים של חביתה ושקשוקה לבוקר, שניצל ומרגז לצהריים, וקובה נבולסייה וסיגרים למרכז השולחן. בוחרים את התפריט שמתאים לאורחים שלכם ומתאמים איתנו את הכמויות וההגשה.</p>
+
+        <div class="event-menus">
+          <article class="event-card" id="event-morning" data-event="morning">
+            <div class="event-card-photo">
+              <img src="assets/baguette-omelette.jpg" alt="באגט חביתה עם עגבנייה, מלפפון וחמוצים" width="1440" height="810">
+            </div>
+            <div class="event-card-copy">
+              <h3>בוקר על המסילה</h3>
+              <p class="kicker">לישיבת בוקר, להרמת כוסית או למפגש משפחתי.</p>
+              <p class="body">מגש באגטים בשני מילויים — חביתה ושקשוקה. לידם עגבניות, מלפפונים, חמוצים ושיפקה למי שאוהב קצת חריף. אפשר להוסיף באגט חביתה עם נקניקיות ושתייה קלה.</p>
+              <!-- להוספת מחיר מאוחר יותר: הסר את hidden ומלא מספרים -->
+              <p class="event-price" hidden>מגש ל־___ סועדים · ___ ₪</p>
+              <button type="button" class="btn btn-gold" data-quote="morning">הצעת מחיר לאירוע בוקר</button>
+            </div>
+          </article>
+
+          <article class="event-card" id="event-lunch" data-event="lunch">
+            <div class="event-card-photo">
+              <img src="assets/baguette-chicken.jpg" alt="באגט מרינדה עוף עם ירקות" width="1440" height="810">
+            </div>
+            <div class="event-card-copy">
+              <h3>צהריים במשרד</h3>
+              <p class="kicker">לארוחת צוות או להפסקת צהריים ביום כנס.</p>
+              <p class="body">באגטים של שניצל ועוף במרינדה, עם ירקות וחמוצים לבחירה. למרכז השולחן — צ׳יפס וטבעות בצל, ולצדם מיונז שום, ברביקיו וחרדל. אפשר לשלב גם באגט חביתה או שקשוקה.</p>
+              <p class="event-price" hidden>מגש ל־___ סועדים · ___ ₪</p>
+              <button type="button" class="btn btn-gold" data-quote="lunch">הצעת מחיר לארוחת צוות</button>
+            </div>
+          </article>
+
+          <article class="event-card event-card--table" id="event-table" data-event="table">
+            <div class="event-card-photo">
+              <img src="assets/baguette-merguez.jpg" alt="באגט מרגז עם עגבנייה ורטבים" width="1449" height="817">
+            </div>
+            <div class="event-card-copy">
+              <h3>שולחן המסילה</h3>
+              <p class="kicker">ליום הולדת בחצר, למפגש חברים או לשמחה משפחתית.</p>
+              <p class="body">מבחר באגטים של מרגז, שניצל ועוף במרינדה. את מרכז השולחן ממלאים בקובה נבולסייה, סיגרים ופסטלים, עם חמוצים, שיפקה ורטבים בצד. את הרכב המגשים מתאמים לפי מספר האורחים.</p>
+              <p class="event-price" hidden>מגש ל־___ סועדים · ___ ₪</p>
+              <button type="button" class="btn btn-gold" data-quote="table">הצעת מחיר לשולחן המסילה</button>
+            </div>
+            <div class="event-card-setting">
+              <img src="assets/event-1.jpg" alt="שולחן אירוח בחצר, עם מגשי באגטים ותבשילים" width="1800" height="1004">
+            </div>
+          </article>
         </div>
 
-        <form class="form" id="event-form" novalidate>
-          <div class="field-row">
-            <div class="field">
-              <label for="event-name">שם מלא</label>
-              <input id="event-name" name="name" type="text" autocomplete="name" required>
-            </div>
-            <div class="field">
-              <label for="event-phone">טלפון</label>
-              <input id="event-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="05X-XXX-XXXX">
-            </div>
-          </div>
+        <p class="event-custom">
+          <button type="button" class="btn" data-quote="custom">עזרו לי להרכיב תפריט</button>
+        </p>
+
+        <form class="form quote-form" id="event-form" novalidate>
+          <p class="quote-selected" id="quote-selected">בחרו תפריט, או עזרו לנו להרכיב אחד בשבילכם.</p>
+          <input type="hidden" name="menu" id="event-menu" value="">
           <div class="field-row">
             <div class="field">
               <label for="event-date">תאריך האירוע</label>
               <input id="event-date" name="date" type="date" required>
             </div>
             <div class="field">
-              <label for="event-guests">מספר סועדים</label>
+              <label for="event-guests">מספר סועדים משוער</label>
               <input id="event-guests" name="guests" type="number" min="1" step="1" required>
             </div>
           </div>
-          <div class="field">
-            <label for="event-type">סוג האירוע</label>
-            <select id="event-type" name="type" required>
-              <option value="">בחרו</option>
-              <option>אירוע פרטי</option>
-              <option>מקום עבודה</option>
-              <option>שמחה משפחתית</option>
-              <option>אחר</option>
-            </select>
-          </div>
-          <fieldset class="option-group" style="border:0;padding:0;margin:0">
-            <legend>מה תרצו להזמין</legend>
-            <div class="checks" id="event-items"></div>
-          </fieldset>
-          <div class="field">
-            <label for="event-notes">הערות</label>
-            <textarea id="event-notes" name="notes" rows="3" placeholder="שעת הגעה, כשרות, אלרגיות, מיקום האירוע"></textarea>
-          </div>
           <p class="error" id="event-error" role="alert"></p>
-          <p class="success" id="event-success">נפתח וואטסאפ עם פרטי הפנייה. שלחו את ההודעה כדי להשלים.</p>
-          <button class="btn btn-gold" type="submit">שליחת פנייה בוואטסאפ</button>
+          <p class="success" id="event-success">ההודעה מוכנה בוואטסאפ. שלחו אותה אלינו ונחזור עם הצעה.</p>
+          <button class="btn btn-gold" type="submit" id="event-submit">שליחה בוואטסאפ</button>
         </form>
       </div>
     </section>
@@ -208,7 +225,7 @@
                 <tr><th scope="row">שבת</th><td class="closed">סגור</td></tr>
               </tbody>
             </table>
-            <p class="footnote">שעות הפתיחה לפי הרישום בוולט. במשלוח דרך וולט סכום הזמנה מינימלי ₪50, ומחיר משלוח בסיסי ₪10. לאיסוף עצמי אין מינימום ידוע.</p>
+            <p class="footnote">במשלוח בוולט סכום הזמנה מינימלי ₪50, ומחיר משלוח בסיסי ₪10. לאיסוף מהמקום אין מינימום.</p>
           </div>
           <div>
             <div class="map-wrap">
@@ -239,7 +256,7 @@
           </a>
           <a class="contact-card" href="https://wa.me/972528853131" target="_blank" rel="noopener noreferrer">
             <h3>וואטסאפ</h3>
-            <p>שליחת הודעה למספר שמופיע בוולט</p>
+            <p>שלחו לנו הודעה</p>
           </a>
           <a class="contact-card" href="https://wolt.com/he/isr/jerusalem/restaurant/baguette-hamesila-1" target="_blank" rel="noopener noreferrer">
             <h3>משלוח בוולט</h3>
