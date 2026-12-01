@@ -36,6 +36,19 @@ const TABS = [
 const S = { tab: "orders", token: sessionStorage.getItem(TOKEN_KEY) || "", me: null, filter: "today", day: todayISO(), error: "", notice: "" };
 const app = document.getElementById("app");
 
+function authRequired() {
+  return cfg.AUTH_REQUIRED !== false;
+}
+
+function adoptPreviewToken() {
+  if (authRequired()) return false;
+  const t = window.BAGET_PREVIEW_TOKEN;
+  if (!t) return false;
+  S.token = t;
+  sessionStorage.setItem(TOKEN_KEY, t);
+  return true;
+}
+
 function todayISO() {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jerusalem", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
 }
@@ -275,11 +288,12 @@ function moreView() {
       <p class="muted">המערכת לא מפיקה חשבונית מס. מתוך הזמנה בלוח לוחצים «פרטים לחשבונית» ומעתיקים לתוכנה מורשית של בעלת העסק (מורנינג או iCount). חשבון הסליקה יחובר מאוחר יותר על שמה, לא על שם שרון.</p>
     </div>
     ${cfg.mode === "browser" ? `<div class="card"><h2>איפוס נתוני הדמו</h2><p class="muted">מוחק את ההזמנות שנוצרו בדפדפן הזה ומחזיר את נתוני הדוגמה.</p><button class="btn ghost" id="reset-demo">איפוס תצוגה</button></div>` : ""}
-    <div class="actions"><button class="btn ghost" id="logout">יציאה</button></div>
+    ${authRequired() ? `<div class="actions"><button class="btn ghost" id="logout">יציאה</button></div>` : ""}
   </div>`;
 }
 
 async function render() {
+  if (!authRequired()) adoptPreviewToken();
   if (!S.token) {
     app.innerHTML = loginView();
     app.querySelector("#login-form").onsubmit = async (e) => {
@@ -299,8 +313,16 @@ async function render() {
   try {
     if (!S.me) S.me = await api(`/api/v1/${tenant}/auth/me`);
   } catch {
-    app.innerHTML = loginView();
-    return render();
+    S.me = null;
+    if (!authRequired() && adoptPreviewToken()) {
+      try {
+        S.me = await api(`/api/v1/${tenant}/auth/me`);
+      } catch { /* fall through to login */ }
+    }
+    if (!S.me) {
+      app.innerHTML = loginView();
+      return render();
+    }
   }
 
   let body = "";

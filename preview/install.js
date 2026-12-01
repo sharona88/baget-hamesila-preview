@@ -13,11 +13,20 @@ export async function installPreviewBackend() {
     if (raw) store.fromJSON(JSON.parse(raw));
   } catch { /* empty */ }
 
-  await seedDemo(store, {
+  const tenant = await seedDemo(store, {
     email: DEMO_AUTH.email,
     pinSalt: DEMO_AUTH.pinSalt,
     pinHash: DEMO_AUTH.pinHash
   });
+
+  // Preview-only open access. Server mode never uses this installer.
+  if (window.BAGET?.AUTH_REQUIRED === false) {
+    const owner = store.findOwner(tenant.id, DEMO_AUTH.email);
+    if (owner) {
+      const { token } = await store.createSession(tenant.id, owner.id);
+      window.BAGET_PREVIEW_TOKEN = token;
+    }
+  }
 
   const persist = () => {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(store.toJSON())); } catch { /* quota */ }
