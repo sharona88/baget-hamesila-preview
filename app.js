@@ -79,6 +79,41 @@
   let cart = [];
   let pendingItem = null;
 
+
+  const TENANT = (window.BAGET && window.BAGET.tenant) || "baget-hamesila";
+  const API_BASE = (window.BAGET && window.BAGET.apiBase) || "";
+
+  function publicSrc() {
+    try { return new URLSearchParams(location.search).get("src") || ""; } catch { return ""; }
+  }
+
+  function cartItems() {
+    return cart.map((line) => {
+      const item = byId[line.id];
+      return {
+        productId: line.id,
+        name: item ? item.name : line.id,
+        qty: line.qty,
+        unitPriceAgorot: item ? Math.round(item.price * 100) : 0,
+        veggies: line.veggies || [],
+        sauces: line.sauces || [],
+        salads: line.salads || ""
+      };
+    });
+  }
+
+  async function apiPost(path, body) {
+    const res = await fetch(API_BASE + path, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(body)
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || "השליחה נכשלה");
+    return data;
+  }
+
+
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 
@@ -433,7 +468,7 @@
       (date && !date.value ? date : guests).focus();
     });
 
-    form.addEventListener("submit", (e) => {
+    form.addEventListener("submit", async (e) => {
       e.preventDefault();
       const err = $("#event-error");
       const ok = $("#event-success");
@@ -451,6 +486,14 @@
         return;
       }
       const url = waUrl(buildEventMessage(menuId, form.date.value, form.guests.value));
+      try {
+        await apiPost("/api/v1/" + TENANT + "/quotes", {
+          menuId,
+          eventDate: form.date.value,
+          guests: Number(form.guests.value),
+          src: publicSrc()
+        });
+      } catch (ex) { /* WhatsApp still goes out */ }
       ok.classList.add("show");
       window.open(url, "_blank", "noopener");
     });
@@ -560,40 +603,80 @@
       });
     }
 
+    function validatePickupForm(form) {
+      const err = $("#pickup-error");
+      const ok = $("#pickup-success");
+      const payOk = $("#pickup-pay-success");
+      if (err) err.classList.remove("show");
+      if (ok) ok.classList.remove("show");
+      if (payOk) payOk.classList.remove("show");
+      if (!cart.length) return "בחרו לפחות פריט אחד מהתפריט.";
+      if (!form.name.value.trim()) return "נא למלא שם.";
+      if (!validPhone(form.phone.value)) return "נא למלא מספר טלפון תקין.";
+      return validPickupSlot(form.time.value) || "";
+    }
+
     const pickupForm = $("#pickup-form");
     if (pickupForm) {
-      pickupForm.addEventListener("submit", (e) => {
+      pickupForm.addEventListener("submit", async (e) => {
         e.preventDefault();
-        const err = $("#pickup-error");
-        const ok = $("#pickup-success");
-        err.classList.remove("show");
-        ok.classList.remove("show");
-        if (!cart.length) {
-          err.textContent = "בחרו לפחות פריט אחד מהתפריט.";
-          err.classList.add("show");
-          return;
-        }
         const form = e.currentTarget;
-        if (!form.name.value.trim()) {
-          err.textContent = "נא למלא שם.";
+        const err = $("#pickup-error");
+        const msg = validatePickupForm(form);
+        if (msg) {
+          err.textContent = msg;
           err.classList.add("show");
           return;
         }
-        if (!validPhone(form.phone.value)) {
-          err.textContent = "נא למלא מספר טלפון תקין.";
-          err.classList.add("show");
-          return;
-        }
-        const slotErr = validPickupSlot(form.time.value);
-        if (slotErr) {
-          err.textContent = slotErr;
-          err.classList.add("show");
-          return;
-        }
+        try {
+          await apiPost("/api/v1/" + TENANT + "/orders", {
+            channel: "whatsapp",
+            fulfillment: "pickup",
+            paymentStatus: "unpaid",
+            customerName: form.name.value.trim(),
+            customerPhone: form.phone.value.trim(),
+            pickupAt: form.time.value,
+            notes: form.notes.value.trim(),
+            items: cartItems(),
+            src: publicSrc()
+          });
+        } catch (ex) { /* WhatsApp still goes out if the board is unreachable */ }
         const url = waUrl(buildPickupMessage(form));
-        ok.classList.add("show");
+        $("#pickup-success").classList.add("show");
         window.open(url, "_blank", "noopener");
       });
+
+      const payBtn = $("#pickup-pay");
+      if (payBtn) {
+        payBtn.addEventListener("click", async () => {
+          const form = pickupForm;
+          const err = $("#pickup-error");
+          const msg = validatePickupForm(form);
+          if (msg) {
+            err.textContent = msg;
+            err.classList.add("show");
+            return;
+          }
+          payBtn.disabled = true;
+          try {
+            const data = await apiPost("/api/v1/" + TENANT + "/checkout", {
+              customerName: form.name.value.trim(),
+              customerPhone: form.phone.value.trim(),
+              pickupAt: form.time.value,
+              notes: form.notes.value.trim(),
+              items: cartItems(),
+              src: publicSrc()
+            });
+            const payOk = $("#pickup-pay-success");
+            if (payOk) payOk.classList.add("show");
+            location.href = data.checkoutUrl;
+          } catch (ex) {
+            err.textContent = ex.message || "לא ניתן לפתוח תשלום בדיקה כרגע.";
+            err.classList.add("show");
+            payBtn.disabled = false;
+          }
+        });
+      }
     }
   }
 

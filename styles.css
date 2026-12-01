@@ -850,3 +850,17 @@ body.has-cart-bar .site-footer { padding-bottom: 110px; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
 }
+
+.pay-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+.pay-actions .btn { margin-top: 0; }
+.test-note {
+  background: #f4efe6;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 12px;
+  color: var(--ink);
+  font-size: 0.95rem;
+  margin: 8px 0 4px;
+}
+#pickup-pay-success { display: none; }
+#pickup-pay-success.show { display: block; }

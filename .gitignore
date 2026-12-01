@@ -5,3 +5,11 @@ research/
 site/
 *.pyc
 __pycache__/
+
+secrets/
+data/
+*.local.js
+.env
+.env.*
+!.env.example
+node_modules/

@@ -1,0 +1,14 @@
+{
+  "name": "baget-hamesila",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "description": "אתר הזמנות ומערכת ניהול לבאגט המסילה",
+  "scripts": {
+    "start": "node server/listen.js",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

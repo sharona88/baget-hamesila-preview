@@ -1,0 +1,4 @@
+order_id,date,item,qty,total,type,customer
+csv-2001,2026-12-01,באגט שניצל,2,90,delivery,לקוח וולט
+csv-2001,2026-12-01,צ׳יפס,1,22,delivery,לקוח וולט
+csv-2002,2026-12-01,באגט חביתה,1,42,pickup,לקוח איסוף

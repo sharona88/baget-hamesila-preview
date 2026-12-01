@@ -123,7 +123,12 @@
           </div>
           <p class="error" id="pickup-error" role="alert"></p>
           <p class="success" id="pickup-success">ההזמנה מוכנה בוואטסאפ. שלחו אותה אלינו ונאשר את האיסוף.</p>
-          <button class="btn btn-gold" type="submit">שליחה בוואטסאפ</button>
+          <p class="success" id="pickup-pay-success">מעבירים לתשלום בדיקה. לא יחויב כרטיס אמיתי.</p>
+          <p class="test-note">אפשר לשלוח בוואטסאפ, או לשלם בכרטיס. התשלום באתר הוא כרגע <strong>במצב בדיקה בלבד</strong> — לא יחויב כרטיס, והכסף לא עובר לאף חשבון. כשהעסק יחבר את חשבון הסליקה שלו, התשלום יהיה אמיתי.</p>
+          <div class="pay-actions">
+            <button class="btn btn-gold" type="submit" id="pickup-wa">שליחה בוואטסאפ</button>
+            <button class="btn btn-outline" type="button" id="pickup-pay">תשלום בכרטיס (מצב בדיקה)</button>
+          </div>
         </form>
       </div>
     </section>
@@ -302,6 +307,7 @@
     <img id="lightbox-img" alt="">
   </div>
 
-  <script src="app.js"></script>
+  <script src="config.js"></script>
+  <script type="module" src="public-boot.js"></script>
 </body>
 </html>
