@@ -1,0 +1,7 @@
+.DS_Store
+assets-src/
+research-imgs/
+research/
+site/
+*.pyc
+__pycache__/
