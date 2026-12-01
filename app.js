@@ -1,7 +1,7 @@
 (() => {
   "use strict";
 
-  const WHATSAPP_NUMBER = "9725238853131";
+  const WHATSAPP_NUMBER = "972528853131";
   const VEGETABLES = ["עגבניה", "חמוצים", "מלפפון ירוק", "שיפקה"];
   const SAUCES = ["חרדל", "קטשופ", "מיונז שום", "ברבקיו"];
 
